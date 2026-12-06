@@ -5,6 +5,7 @@ Denne filen lages automatisk ut fra commit-meldingene. Ikke endre den for hånd.
 ## 2026-12-06
 
 ### Nytt
+- varsel på e-post i tillegg til ntfy (`ce097ef`)
 - automatisk endringslogg med GitHub Actions (`717ab0c`)
 
 ### Annet
