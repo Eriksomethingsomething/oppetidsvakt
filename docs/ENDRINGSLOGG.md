@@ -8,6 +8,9 @@ Denne filen lages automatisk ut fra commit-meldingene. Ikke endre den for hånd.
 - varsel på e-post i tillegg til ntfy (`ce097ef`)
 - automatisk endringslogg med GitHub Actions (`717ab0c`)
 
+### Dokumentasjon
+- legg til README (`51ec5b8`)
+
 ### Annet
 - Oppetidsvakt v2: push-varsel med ntfy når siden går ned eller opp (`bf31292`)
 - Ignorer .env så hemmeligheter aldri lastes opp (`146896c`)
