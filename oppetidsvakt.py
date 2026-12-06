@@ -1,8 +1,23 @@
+import os
 import time
 import urllib.request
 from datetime import datetime
 
-URL = "http://localhost:8082"
+
+def les_env():
+    sti = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    if os.path.exists(sti):
+        with open(sti) as fil:
+            for linje in fil:
+                linje = linje.strip()
+                if linje and not linje.startswith("#") and "=" in linje:
+                    navn, verdi = linje.split("=", 1)
+                    os.environ.setdefault(navn.strip(), verdi.strip())
+
+
+les_env()
+URL = os.environ.get("SJEKK_URL", "http://localhost:8082")
+EMNE = os.environ["NTFY_EMNE"]
 INTERVALL = 10  # sekunder mellom hver sjekk
 
 
@@ -16,6 +31,18 @@ def sjekk(url):
         return False, str(feil)
 
 
+def varsle(tittel, tekst, prioritet):
+    foresporsel = urllib.request.Request(
+        f"https://ntfy.sh/{EMNE}",
+        data=tekst.encode("utf-8"),
+        headers={"Title": tittel, "Priority": prioritet},
+    )
+    try:
+        urllib.request.urlopen(foresporsel, timeout=10)
+    except Exception as feil:
+        print(f"Klarte ikke å sende varsel: {feil}")
+
+
 forrige = None
 while True:
     oppe, info = sjekk(URL)
@@ -25,6 +52,10 @@ while True:
 
     if forrige is not None and oppe != forrige:
         print(f"*** ENDRING: siden er nå {tekst} ***")
+        if oppe:
+            varsle("Oppetidsvakt: OPPE igjen", f"{URL} svarer igjen ({info})", "default")
+        else:
+            varsle("Oppetidsvakt: NEDE", f"{URL} svarer ikke ({info})", "high")
 
     forrige = oppe
     time.sleep(INTERVALL)
