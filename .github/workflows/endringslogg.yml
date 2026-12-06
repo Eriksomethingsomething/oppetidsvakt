@@ -1,0 +1,28 @@
+name: Endringslogg
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  oppdater:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hent koden med hele historikken
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Lag endringslogg
+        run: python3 scripts/endringslogg.py
+
+      - name: Lagre endringsloggen hvis den er endret
+        run: |
+          git config user.name "endringslogg-bot"
+          git config user.email "actions@github.com"
+          git add docs/ENDRINGSLOGG.md
+          git diff --cached --quiet || git commit -m "Docs: Oppdater endringslogg"
+          git push
