@@ -1,7 +1,9 @@
 import os
+import smtplib
 import time
 import urllib.request
 from datetime import datetime
+from email.message import EmailMessage
 
 
 def les_env():
@@ -18,6 +20,9 @@ def les_env():
 les_env()
 URL = os.environ.get("SJEKK_URL", "http://localhost:8082")
 EMNE = os.environ["NTFY_EMNE"]
+SMTP_BRUKER = os.environ.get("SMTP_BRUKER")
+SMTP_PASSORD = os.environ.get("SMTP_PASSORD")
+VARSEL_TIL = os.environ.get("VARSEL_TIL")
 INTERVALL = 10  # sekunder mellom hver sjekk
 
 
@@ -31,7 +36,7 @@ def sjekk(url):
         return False, str(feil)
 
 
-def varsle(tittel, tekst, prioritet):
+def send_ntfy(tittel, tekst, prioritet):
     foresporsel = urllib.request.Request(
         f"https://ntfy.sh/{EMNE}",
         data=tekst.encode("utf-8"),
@@ -40,7 +45,28 @@ def varsle(tittel, tekst, prioritet):
     try:
         urllib.request.urlopen(foresporsel, timeout=10)
     except Exception as feil:
-        print(f"Klarte ikke å sende varsel: {feil}")
+        print(f"Klarte ikke å sende ntfy-varsel: {feil}")
+
+
+def send_epost(tittel, tekst):
+    if not (SMTP_BRUKER and SMTP_PASSORD and VARSEL_TIL):
+        return
+    melding = EmailMessage()
+    melding["Subject"] = tittel
+    melding["From"] = SMTP_BRUKER
+    melding["To"] = VARSEL_TIL
+    melding.set_content(tekst)
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as server:
+            server.login(SMTP_BRUKER, SMTP_PASSORD)
+            server.send_message(melding)
+    except Exception as feil:
+        print(f"Klarte ikke å sende e-post: {feil}")
+
+
+def varsle(tittel, tekst, prioritet):
+    send_ntfy(tittel, tekst, prioritet)
+    send_epost(tittel, tekst)
 
 
 forrige = None
