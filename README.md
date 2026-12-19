@@ -17,23 +17,23 @@ Oppetidsvakt sjekker om en nettside er oppe. Går siden ned, får du varsel på 
 
 ## Installasjon
 
-~~bash
+```bash
 git clone git@github.com:Eriksomethingsomething/oppetidsvakt.git
 cd oppetidsvakt
 nano .env
-~~
+```
 
 ## Innstillinger (.env)
 
 Lag en fil som heter `.env` i samme mappe som programmet. Eksempel:
 
-~~
+```
 NTFY_EMNE=ditt-hemmelige-emne
 SJEKK_URL=http://localhost:8082
 SMTP_BRUKER=varselkonto@gmail.com
 SMTP_PASSORD=app-passord-uten-mellomrom
 VARSEL_TIL=din-adresse@gmail.com
-~~
+```
 
 | Navn | Hva det er |
 |---|---|
@@ -49,26 +49,30 @@ VARSEL_TIL=din-adresse@gmail.com
 
 For å teste:
 
-~~bash
+```bash
 python3 oppetidsvakt.py
-~~
+```
 
 ## Kjør hele tiden (systemd)
 
 Programmet kjører som tjenesten `oppetidsvakt`, og starter av seg selv etter omstart.
 
-~~bash
+```bash
 sudo systemctl status oppetidsvakt     # se status
 sudo systemctl restart oppetidsvakt    # start på nytt etter endring i .env
 journalctl -u oppetidsvakt -f          # se loggen
-~~
+```
+
+## På serveren
+
+På serveren installeres den av Ansible (rollen `oppetidsvakt` i `ansible-oracle`), med `.env` fra Vault.
 
 ## Test at varsler virker
 
-~~bash
+```bash
 docker stop nginx-website   # vent 15 sekunder: du skal få NEDE-varsel
 docker start nginx-website  # vent 15 sekunder: du skal få OPPE-varsel
-~~
+```
 
 ## Endringslogg
 
