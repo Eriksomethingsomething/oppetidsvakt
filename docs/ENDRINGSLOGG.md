@@ -2,6 +2,11 @@
 
 Denne filen lages automatisk ut fra commit-meldingene. Ikke endre den for hånd.
 
+## 2026-12-19
+
+### Dokumentasjon
+- kodeblokker rettet, og Ansible-installasjon forklart (`7905986`)
+
 ## 2026-12-06
 
 ### Nytt
