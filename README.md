@@ -2,6 +2,18 @@
 
 Oppetidsvakt sjekker om en nettside er oppe. Går siden ned, får du varsel på mobilen (ntfy) og på e-post. Du får også varsel når den kommer opp igjen.
 
+## Ett system i tre prosjekter
+
+Tre prosjekter drifter sammen en nettside på en Oracle Cloud-server, fra tom konto til varsel på mobilen:
+
+| Prosjekt | Rolle |
+| :--- | :--- |
+| [ansible-oracle](https://github.com/Eriksomethingsomething/ansible-oracle) | **Bygger serveren.** Terraform lager den, og Ansible sikrer den og setter den opp |
+| [docker-web-cicd](https://github.com/Eriksomethingsomething/docker-web-cicd) | **Leverer nettsiden.** Hver push til `main` blir testet, bygget og deployet automatisk, med rollback |
+| **oppetidsvakt** (dette) | **Passer på.** Sjekker nettsiden hvert 10. sekund og varsler på mobil og e-post |
+
+Diagrammet over hele systemet ligger i [docker-web-cicd](https://github.com/Eriksomethingsomething/docker-web-cicd#arkitektur).
+
 ## Slik fungerer det
 
 1. Programmet sjekker nettsiden hvert 10. sekund.
@@ -65,7 +77,7 @@ journalctl -u oppetidsvakt -f          # se loggen
 
 ## På serveren
 
-På serveren installeres den av Ansible (rollen `oppetidsvakt` i `ansible-oracle`), med `.env` fra Vault.
+På serveren installeres den av Ansible (rollen `oppetidsvakt` i `ansible-oracle`), med `.env` fra Vault. Der sjekker den nettsiden TRAILBOUND fra `docker-web-cicd` på `http://localhost:8082`.
 
 ## Test at varsler virker
 
