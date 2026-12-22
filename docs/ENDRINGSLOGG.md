@@ -2,6 +2,11 @@
 
 Denne filen lages automatisk ut fra commit-meldingene. Ikke endre den for hånd.
 
+## 2026-12-22
+
+### Dokumentasjon
+- viser hvordan de tre prosjektene henger sammen (`b04f5ce`)
+
 ## 2026-12-19
 
 ### Dokumentasjon
