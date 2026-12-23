@@ -2,6 +2,11 @@
 
 Denne filen lages automatisk ut fra commit-meldingene. Ikke endre den for hånd.
 
+## 2026-12-23
+
+### Nytt
+- send livstegn til Healthchecks.io (`718a884`)
+
 ## 2026-12-22
 
 ### Dokumentasjon
