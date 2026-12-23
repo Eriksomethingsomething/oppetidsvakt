@@ -24,6 +24,8 @@ SMTP_BRUKER = os.environ.get("SMTP_BRUKER")
 SMTP_PASSORD = os.environ.get("SMTP_PASSORD")
 VARSEL_TIL = os.environ.get("VARSEL_TIL")
 INTERVALL = 10  # sekunder mellom hver sjekk
+PING_URL = os.environ.get("HEALTHCHECKS_URL")
+PING_INTERVALL = 60  # sekunder mellom hvert «jeg lever»-signal
 
 
 def sjekk(url):
@@ -69,7 +71,17 @@ def varsle(tittel, tekst, prioritet):
     send_epost(tittel, tekst)
 
 
+def send_livstegn():
+    if not PING_URL:
+        return
+    try:
+        urllib.request.urlopen(PING_URL, timeout=10)
+    except Exception as feil:
+        print(f"Klarte ikke å sende livstegn: {type(feil).__name__}")
+
+
 forrige = None
+siste_livstegn = 0
 while True:
     oppe, info = sjekk(URL)
     tid = datetime.now().strftime("%H:%M:%S")
@@ -84,4 +96,9 @@ while True:
             varsle("Oppetidsvakt: NEDE", f"{URL} svarer ikke ({info})", "high")
 
     forrige = oppe
+
+    if time.time() - siste_livstegn >= PING_INTERVALL:
+        send_livstegn()
+        siste_livstegn = time.time()
+
     time.sleep(INTERVALL)
