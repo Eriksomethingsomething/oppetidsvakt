@@ -5,6 +5,7 @@ Denne filen lages automatisk ut fra commit-meldingene. Ikke endre den for hånd.
 ## 2026-12-23
 
 ### Nytt
+- Gitleaks i pre-commit og CI (`771f80d`)
 - send livstegn til Healthchecks.io (`718a884`)
 
 ## 2026-12-22
