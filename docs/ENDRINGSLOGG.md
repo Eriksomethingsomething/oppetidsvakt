@@ -2,6 +2,14 @@
 
 Denne filen lages automatisk ut fra commit-meldingene. Ikke endre den for hånd.
 
+## 2026-12-25
+
+### Dokumentasjon
+- Rewrite README in English (`0ef2827`)
+
+### Annet
+- Merge pull request #2 from Eriksomethingsomething/docs-devsecops (`9061aba`)
+
 ## 2026-12-24
 
 ### Annet
