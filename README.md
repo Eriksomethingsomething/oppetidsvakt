@@ -1,98 +1,149 @@
 # Oppetidsvakt
 
-Oppetidsvakt sjekker om en nettside er oppe. Går siden ned, får du varsel på mobilen (ntfy) og på e-post. Du får også varsel når den kommer opp igjen.
+[![Gitleaks](https://github.com/Eriksomethingsomething/oppetidsvakt/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/Eriksomethingsomething/oppetidsvakt/actions/workflows/gitleaks.yml)
 
-## Ett system i tre prosjekter
+Oppetidsvakt ("uptime guard") is a lightweight uptime monitor written in plain Python. It checks a website every 10 seconds and sends an alert by push notification (ntfy) and email when the site goes down and when it comes back up. It also sends a heartbeat to Healthchecks.io, so you are warned if the monitor itself stops running.
 
-Tre prosjekter drifter sammen en nettside på en Oracle Cloud-server, fra tom server til varsel på mobilen:
+## Getting Started
 
-| Prosjekt | Rolle |
-| :--- | :--- |
-| [ansible-oracle](https://github.com/Eriksomethingsomething/ansible-oracle) | **Setter opp serveren.** Ansible sikrer den og setter den opp. Terraform lager en testserver |
-| [docker-web-cicd](https://github.com/Eriksomethingsomething/docker-web-cicd) | **Leverer nettsiden.** Hver push til `main` blir testet, bygget og deployet automatisk, med rollback |
-| **oppetidsvakt** (dette) | **Passer på.** Sjekker nettsiden hvert 10. sekund og varsler på mobil og e-post |
+### Prerequisites
 
-Diagrammet over hele systemet ligger i [docker-web-cicd](https://github.com/Eriksomethingsomething/docker-web-cicd#arkitektur).
+- Linux with Python 3 (standard library only, no packages to install)
+- The [ntfy](https://ntfy.sh/) app on your phone, subscribed to a hard-to-guess topic
+- Optional: a Gmail account with 2-step verification and an app password, for email alerts
+- Optional: a [Healthchecks.io](https://healthchecks.io/) check, for heartbeats
 
-## Slik fungerer det
+### Installation
 
-1. Programmet sjekker nettsiden hvert 10. sekund.
-2. Svarer siden med status 200, er den **OPPE**.
-3. Svarer den ikke, er den **NEDE**.
-4. Når status endres, sendes varsel med ntfy og e-post.
-5. Hvert 60. sekund sender tjenesten et livstegn til Healthchecks.io, hvis `HEALTHCHECKS_URL` er satt.
+1. Clone the repository:
 
-## Krav
+   ```bash
+   git clone https://github.com/Eriksomethingsomething/oppetidsvakt.git
+   cd oppetidsvakt
+   ```
 
-- Linux med Python 3 (bare standardbiblioteket, ingen pakker å installere)
-- ntfy-appen på mobilen
-- En Gmail-konto med totrinnsbekreftelse og app-passord (valgfritt)
+2. Create a `.env` file in the same folder as `oppetidsvakt.py`:
 
-## Installasjon
+   ```bash
+   nano .env
+   ```
 
-```bash
-git clone git@github.com:Eriksomethingsomething/oppetidsvakt.git
-cd oppetidsvakt
-nano .env
-```
+   Example:
 
-## Innstillinger (.env)
+   ```ini
+   NTFY_EMNE=your-secret-topic
+   SJEKK_URL=http://localhost:8082
+   SMTP_BRUKER=alert-account@gmail.com
+   SMTP_PASSORD=app-password-without-spaces
+   VARSEL_TIL=your-address@example.com
+   HEALTHCHECKS_URL=https://hc-ping.com/your-check-id
+   ```
 
-Lag en fil som heter `.env` i samme mappe som programmet. Eksempel:
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `NTFY_EMNE` | Yes | The ntfy topic to publish alerts to. Make it hard to guess |
+| `SJEKK_URL` | No | The URL to check. Defaults to `http://localhost:8082` |
+| `SMTP_BRUKER` | No | Gmail account that sends email alerts |
+| `SMTP_PASSORD` | No | Google app password, not the regular account password |
+| `VARSEL_TIL` | No | Address that receives email alerts |
+| `HEALTHCHECKS_URL` | No | Healthchecks.io ping URL for the heartbeat |
 
-```
-NTFY_EMNE=ditt-hemmelige-emne
-SJEKK_URL=http://localhost:8082
-SMTP_BRUKER=varselkonto@gmail.com
-SMTP_PASSORD=app-passord-uten-mellomrom
-VARSEL_TIL=din-adresse@gmail.com
-```
+Email alerts are sent only when `SMTP_BRUKER`, `SMTP_PASSORD` and `VARSEL_TIL` are all set. `.env` is listed in `.gitignore` and is never committed.
 
-| Navn | Hva det er |
-|---|---|
-| `NTFY_EMNE` | Emnet du abonnerer på i ntfy-appen. Gjør det vanskelig å gjette |
-| `SJEKK_URL` | Nettsiden som skal sjekkes |
-| `SMTP_BRUKER` | Gmail-kontoen som sender varsler |
-| `SMTP_PASSORD` | App-passord fra Google, ikke vanlig passord |
-| `VARSEL_TIL` | E-postadressen som skal få varslene |
+## Usage
 
-`.env` står i `.gitignore` og blir aldri lastet opp til GitHub.
-
-## Kjør programmet
-
-For å teste:
+### Run in the foreground
 
 ```bash
 python3 oppetidsvakt.py
 ```
 
-## Kjør hele tiden (systemd)
+Each check prints one line with the time, status (`OPPE` = up, `NEDE` = down), URL, HTTP status and response time.
 
-Programmet kjører som tjenesten `oppetidsvakt`, og starter av seg selv etter omstart.
+### Run as a service
 
-```bash
-sudo systemctl status oppetidsvakt     # se status
-sudo systemctl restart oppetidsvakt    # start på nytt etter endring i .env
-journalctl -u oppetidsvakt -f          # se loggen
-```
-
-## På serveren
-
-På serveren installeres den av Ansible (rollen `oppetidsvakt` i `ansible-oracle`), med `.env` fra Vault. Der sjekker den nettsiden TRAILBOUND fra `docker-web-cicd` på `http://localhost:8082`.
-
-## Test at varsler virker
+On the production server, Oppetidsvakt runs as the systemd service `oppetidsvakt`. It starts on boot and restarts automatically if it crashes. The service is installed by the `oppetidsvakt` role in [ansible-oracle](https://github.com/Eriksomethingsomething/ansible-oracle), which also generates `.env` from Ansible Vault.
 
 ```bash
-docker stop nginx-website   # vent 15 sekunder: du skal få NEDE-varsel
-docker start nginx-website  # vent 15 sekunder: du skal få OPPE-varsel
+sudo systemctl status oppetidsvakt    # show status
+sudo systemctl restart oppetidsvakt   # restart after changing .env
+journalctl -u oppetidsvakt -f         # follow the log
 ```
 
-## Endringslogg
+### Test the alerts
 
-GitHub Actions lager `docs/ENDRINGSLOGG.md` automatisk ved hver push. Start commit-meldinger med:
+On the server, stop and start the website container that is being monitored:
 
-- `Ny:` noe nytt
-- `Fiks:` en feilretting
-- `Docs:` dokumentasjon
+```bash
+docker stop nginx-website    # wait about 15 seconds for a NEDE (down) alert
+docker start nginx-website   # wait about 15 seconds for an OPPE (up) alert
+```
 
-Kjør alltid `git pull` før du begynner å jobbe, fordi boten lager egne commits.
+## Technology and Features
+
+### Features
+
+- Checks the target URL every 10 seconds with a 5-second timeout. Only HTTP status `200` counts as up.
+- Alerts only when the status changes, never on every check.
+- Push notifications through ntfy, with high priority for down alerts.
+- Optional email alerts through Gmail SMTP over SSL.
+- Optional heartbeat to Healthchecks.io every 60 seconds.
+- Configuration from `.env` or environment variables. Environment variables take precedence.
+- Automatic changelog: on every push to `main`, GitHub Actions regenerates `docs/ENDRINGSLOGG.md` from the commit messages.
+- Gitleaks scans the full Git history on every push and pull request to `main`, and can run locally as a pre-commit hook.
+
+### Technologies
+
+| Area | Tools |
+| :--- | :--- |
+| Language | Python 3 (standard library: `urllib`, `smtplib`) |
+| Alerts | ntfy, Gmail SMTP |
+| Heartbeat | Healthchecks.io |
+| Service | systemd |
+| CI | GitHub Actions, Gitleaks, pre-commit |
+
+### Project structure
+
+```text
+.
+├── oppetidsvakt.py            # The monitor
+├── scripts/endringslogg.py    # Changelog generator
+├── docs/ENDRINGSLOGG.md       # Generated changelog (do not edit)
+└── .github/workflows/         # gitleaks.yml, endringslogg.yml
+```
+
+### Related projects
+
+| Project | Role |
+| :--- | :--- |
+| [ansible-oracle](https://github.com/Eriksomethingsomething/ansible-oracle) | Provisions and hardens the server with Ansible, and creates a test server with Terraform |
+| [docker-web-cicd](https://github.com/Eriksomethingsomething/docker-web-cicd) | Builds, tests and deploys the website |
+| **oppetidsvakt** (this project) | Monitors the website and sends alerts by push notification and email |
+
+### Known limitations
+
+- Oppetidsvakt runs on the same server it monitors. If the whole server goes down, it cannot send alerts itself, and only the missing Healthchecks.io heartbeat reveals the outage.
+- Email alerts support Gmail only (`smtp.gmail.com`, port 465).
+- Only one URL can be monitored per instance.
+
+## Contributing and License
+
+### Contributing
+
+Bug reports and suggestions are welcome through [GitHub Issues](https://github.com/Eriksomethingsomething/oppetidsvakt/issues).
+
+To contribute a change:
+
+1. Fork the repository and create a branch from `main`.
+2. Install the pre-commit hook with `pre-commit install`.
+3. Prefix commit messages so they are sorted correctly in the changelog:
+   - `Ny:` new feature
+   - `Fiks:` bug fix
+   - `Docs:` documentation
+4. Open a pull request against `main`.
+
+Run `git pull` before you start working, because the changelog bot pushes its own commits to `main`. Never commit `.env`.
+
+### License
+
+This project does not currently include a license file. Without a license, all rights are reserved by the author.
