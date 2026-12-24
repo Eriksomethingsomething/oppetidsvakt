@@ -4,11 +4,11 @@ Oppetidsvakt sjekker om en nettside er oppe. Går siden ned, får du varsel på 
 
 ## Ett system i tre prosjekter
 
-Tre prosjekter drifter sammen en nettside på en Oracle Cloud-server, fra tom konto til varsel på mobilen:
+Tre prosjekter drifter sammen en nettside på en Oracle Cloud-server, fra tom server til varsel på mobilen:
 
 | Prosjekt | Rolle |
 | :--- | :--- |
-| [ansible-oracle](https://github.com/Eriksomethingsomething/ansible-oracle) | **Bygger serveren.** Terraform lager den, og Ansible sikrer den og setter den opp |
+| [ansible-oracle](https://github.com/Eriksomethingsomething/ansible-oracle) | **Setter opp serveren.** Ansible sikrer den og setter den opp. Terraform lager en testserver |
 | [docker-web-cicd](https://github.com/Eriksomethingsomething/docker-web-cicd) | **Leverer nettsiden.** Hver push til `main` blir testet, bygget og deployet automatisk, med rollback |
 | **oppetidsvakt** (dette) | **Passer på.** Sjekker nettsiden hvert 10. sekund og varsler på mobil og e-post |
 
@@ -20,6 +20,7 @@ Diagrammet over hele systemet ligger i [docker-web-cicd](https://github.com/Erik
 2. Svarer siden med status 200, er den **OPPE**.
 3. Svarer den ikke, er den **NEDE**.
 4. Når status endres, sendes varsel med ntfy og e-post.
+5. Hvert 60. sekund sender tjenesten et livstegn til Healthchecks.io, hvis `HEALTHCHECKS_URL` er satt.
 
 ## Krav
 
