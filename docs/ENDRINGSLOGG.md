@@ -2,6 +2,12 @@
 
 Denne filen lages automatisk ut fra commit-meldingene. Ikke endre den for hånd.
 
+## 2026-12-24
+
+### Annet
+- Merge pull request #1 from Eriksomethingsomething/docs-devsecops (`eb0bed4`)
+- Oppdater dokumentasjon til DevSecOps (`19170a6`)
+
 ## 2026-12-23
 
 ### Nytt
