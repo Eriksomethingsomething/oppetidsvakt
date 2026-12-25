@@ -4,6 +4,17 @@
 
 Oppetidsvakt ("uptime guard") is a lightweight uptime monitor written in plain Python. It checks a website every 10 seconds and sends an alert by push notification (ntfy) and email when the site goes down and when it comes back up. It also sends a heartbeat to Healthchecks.io, so you are warned if the monitor itself stops running.
 
+```mermaid
+flowchart LR
+    ov["oppetidsvakt.py (systemd service)"] -->|"HTTP check every 10 s"| site["Website (SJEKK_URL)"]
+    ov -->|"on status change"| ntfy["ntfy push notification"]
+    ov -->|"on status change, optional"| mail["Email via Gmail SMTP"]
+    ov -->|"heartbeat every 60 s, optional"| hc["Healthchecks.io"]
+    hc -.->|"alerts if heartbeats stop"| you["You"]
+    ntfy --> you
+    mail --> you
+```
+
 ## Getting Started
 
 ### Prerequisites
